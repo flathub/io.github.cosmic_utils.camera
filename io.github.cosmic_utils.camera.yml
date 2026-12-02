@@ -185,8 +185,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/cosmic-utils/cosmic-ext-camera.git
-        tag: v1.11.0
-        commit: fe31ed6d1d08e215f2b312753b4ab1d05298d8ce
+        tag: v1.12.0
+        commit: 2647ea3e58052b3fa38fd152ac5def39b59ab53b
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$
