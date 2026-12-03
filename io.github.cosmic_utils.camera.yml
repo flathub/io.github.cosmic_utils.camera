@@ -4,7 +4,7 @@ runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-  - org.freedesktop.Sdk.Extension.llvm22
+  - org.freedesktop.Sdk.Extension.llvm23
 base: com.system76.Cosmic.BaseApp
 base-version: stable
 command: camera
@@ -26,7 +26,8 @@ finish-args:
   - --filesystem=xdg-pictures:rw
   - --filesystem=xdg-videos:rw
   # flathub-linter: skip=finish-args-unnecessary-xdg-config-cosmic-rw-access
-  - --filesystem=xdg-config/cosmic:rw
+  # Create the host directory so libcosmic's HOME/.config writes persist.
+  - --filesystem=xdg-config/cosmic:create
   # PipeWire access for camera and audio
   - --filesystem=xdg-run/pipewire-0:ro
   # PulseAudio access (PipeWire's PulseAudio compatibility layer for pulsesrc)
@@ -154,8 +155,8 @@ modules:
       env:
         CARGO_HOME: /run/build/camera/cargo
         CARGO_TARGET_DIR: /run/build/camera/target
-        LIBCLANG_PATH: /usr/lib/sdk/llvm22/lib
-        BINDGEN_EXTRA_CLANG_ARGS: -I/usr/lib/sdk/llvm22/lib/clang/22/include
+        LIBCLANG_PATH: /usr/lib/sdk/llvm23/lib
+        BINDGEN_EXTRA_CLANG_ARGS: -I/usr/lib/sdk/llvm23/lib/clang/23/include
         # libcamera installs to lib64 on x86_64, but flatpak's default
         # PKG_CONFIG_PATH only includes lib/pkgconfig
         PKG_CONFIG_PATH: /app/lib64/pkgconfig:/app/lib/pkgconfig:/app/share/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig
@@ -182,11 +183,13 @@ modules:
       - install -Dm644 resources/icons/hicolor/256x256/apps/io.github.cosmic_utils.camera.png -t /app/share/icons/hicolor/256x256/apps/
       # Install metainfo
       - install -Dm644 resources/io.github.cosmic_utils.camera.metainfo.xml -t /app/share/metainfo/
+      # GitHub's LFS media endpoint does not redirect after the upstream move.
+      - sed -i 's|https://media.githubusercontent.com/media/cosmic-utils/cosmic-ext-camera/|https://media.githubusercontent.com/media/cosmic-ext-orbit/cosmic-ext-camera/|g' /app/share/metainfo/io.github.cosmic_utils.camera.metainfo.xml
     sources:
       - type: git
         url: https://github.com/cosmic-utils/cosmic-ext-camera.git
-        tag: v1.11.0
-        commit: fe31ed6d1d08e215f2b312753b4ab1d05298d8ce
+        tag: v1.12.0
+        commit: 2647ea3e58052b3fa38fd152ac5def39b59ab53b
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$
